@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Espace d'administration sécurisé PAYORAPAY.">
+  <title>PAYORAPAY | Connexion administrateur</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='28' fill='%230F766E'/%3E%3Cpath d='M30 34V80' stroke='%23fff' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3Cpath d='M30 34H46A16 16 0 0 1 46 66H30' stroke='%23fff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='46' cy='50' r='6' fill='%23F2994A'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --teal: #0F766E;
+      --teal-dark: #0B5C56;
+      --teal-deep: #0A3A38;
+      --teal-soft: #5EEAD4;
+      --orange: #F2994A;
+      --ink: #0F1F1E;
+      --muted: #5B6B69;
+      --line: #D3DDDB;
+      --paper: #F5F8F7;
+      --white: #FFFFFF;
+      --danger: #B42318;
+      --danger-bg: #FEF3F2;
+      --danger-line: #FDA29B;
+      --ok: #067647;
+      --ok-bg: #ECFDF3;
+      --ok-line: #75E0A7;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-text-size-adjust: 100%; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .layout {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* ---------- Panneau de marque ---------- */
+    .aside {
+      display: none;
+      position: relative;
+      overflow: hidden;
+      background: var(--teal-deep);
+      color: #fff;
+      padding: 56px 64px;
+      --tile: #14B8A6;
+    }
+
+    .aside-arc {
+      position: absolute;
+      right: -180px;
+      bottom: -160px;
+      width: 560px;
+      height: 560px;
+      border: 64px solid rgba(94, 234, 212, .07);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .aside-arc::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 56px;
+      height: 56px;
+      margin: -28px 0 0 -28px;
+      border-radius: 50%;
+      background: rgba(242, 153, 74, .55);
+    }
+
+    .aside-inner {
+      position: relative;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      max-width: 460px;
+    }
+
+    .aside h2 {
+      font-size: 34px;
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      margin-bottom: 18px;
+    }
+
+    .aside p.lead {
+      color: rgba(255,255,255,.72);
+      font-size: 16px;
+      line-height: 1.65;
+      max-width: 400px;
+    }
+
+    .points {
+      list-style: none;
+      margin-top: 36px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .points li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14.5px;
+      color: rgba(255,255,255,.86);
+    }
+
+    .points svg { flex: none; margin-top: 2px; }
+
+    .aside small { color: rgba(255,255,255,.5); font-size: 12.5px; }
+
+    /* ---------- Logo ---------- */
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .logo-mark { width: 44px; height: 44px; display: block; }
+
+    .logo-word {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      line-height: 1;
+    }
+
+    .logo-word b { font-weight: 600; color: var(--teal); }
+    .aside .logo-word b { color: var(--teal-soft); }
+
+    /* ---------- Zone formulaire ---------- */
+    .main {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+    }
+
+    .panel { width: 100%; max-width: 408px; }
+
+    .mobile-brand { margin-bottom: 36px; }
+
+    .panel h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .panel .sub {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 30px;
+    }
+
+    .message {
+      display: none;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.45;
+      margin-bottom: 20px;
+      border: 1px solid transparent;
+    }
+
+    .message.error { display: flex; color: var(--danger); background: var(--danger-bg); border-color: var(--danger-line); }
+    .message.success { display: flex; color: var(--ok); background: var(--ok-bg); border-color: var(--ok-line); }
+    .message svg { flex: none; margin-top: 1px; }
+
+    .field { margin-bottom: 20px; }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      height: 52px;
+      padding: 0 14px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--white);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+
+    input::placeholder { color: #8A9896; }
+
+    input:hover { border-color: #B5C3C0; }
+
+    input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, .14);
+    }
+
+    .password-wrap { position: relative; }
+    .password-wrap input { padding-right: 52px; }
+
+    .toggle {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .toggle:hover { color: var(--teal); }
+    .toggle:focus-visible { outline: 3px solid rgba(15,118,110,.35); outline-offset: -2px; }
+    .toggle .eye-off { display: none; }
+    .toggle[aria-pressed="true"] .eye { display: none; }
+    .toggle[aria-pressed="true"] .eye-off { display: block; }
+
+    .submit {
+      width: 100%;
+      height: 54px;
+      margin-top: 6px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--teal);
+      color: #fff;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background .15s, transform .1s;
+    }
+
+    .submit:hover { background: var(--teal-dark); }
+    .submit:active { transform: scale(.985); }
+    .submit:focus-visible { outline: 3px solid rgba(15,118,110,.4); outline-offset: 3px; }
+    .submit:disabled { opacity: .7; cursor: not-allowed; }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+
+    .submit.loading .spinner { display: block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .security {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      color: #7A8987;
+      font-size: 12.5px;
+    }
+
+    @media (min-width: 960px) {
+      .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+      .aside { display: block; }
+      .mobile-brand { display: none; }
+      .main { padding: 48px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="payorapay-mark" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="28" fill="var(--tile, #0F766E)"/>
+        <path d="M30 34V80" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path d="M30 34H46A16 16 0 0 1 46 66H30" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="46" cy="50" r="6" fill="#F2994A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="layout">
+
+    <aside class="aside" aria-label="Présentation de PAYORAPAY">
+      <div class="aside-arc" aria-hidden="true"></div>
+      <div class="aside-inner">
+        <a class="logo" href="/" aria-label="PAYORAPAY">
+          <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+          <span class="logo-word">PAY<b>ORA</b>PAY</span>
+        </a>
+
+        <div>
+          <h2>Des paiements clairs, pour des clients sereins.</h2>
+          <p class="lead">Suivez les transactions, gérez vos comptes et gardez le contrôle de votre plateforme depuis un seul espace.</p>
+          <ul class="points">
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>
+              Accès réservé aux administrateurs autorisés
+            </li>
+            <li>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5EEAD4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              Session chiffrée et vérifiée à chaque visite
+            </li>
+          </ul>
+        </div>
+
+        <small>© 2026 PAYORAPAY</small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="panel">
+
+        <a class="logo mobile-brand" href="/" aria-label="PAYORAPAY">
+          <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+          <span class="logo-word">PAY<b>ORA</b>PAY</span>
+        </a>
+
+        <h1>Connexion administrateur</h1>
+        <p class="sub">Entrez vos identifiants pour accéder au tableau de bord.</p>
+
+        <div id="message" class="message" role="alert" aria-live="assertive"></div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">Identifiant</label>
+            <input type="text" id="username" name="username" placeholder="Votre identifiant"
+                   autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+
+          <div class="field">
+            <label for="password">Mot de passe</label>
+            <div class="password-wrap">
+              <input type="password" id="password" name="password" placeholder="Votre mot de passe"
+                     autocomplete="current-password" required>
+              <button type="button" class="toggle" id="togglePassword" aria-pressed="false" aria-label="Afficher le mot de passe">
+                <svg class="eye" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 4"/><path d="M6.6 6.7C3.9 8.5 2 12 2 12s3.6 7 10 7c1.7 0 3.2-.4 4.5-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="submit" id="submitBtn">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="submitLabel">Se connecter</span>
+          </button>
+        </form>
+
+        <div class="security">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span>Connexion sécurisée. Espace privé.</span>
+        </div>
+
+        <p class="footer">© 2026 PAYORAPAY. Tous droits réservés.</p>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    const API_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1";
+    const TOKEN_KEY = "payorapay_admin_token";
+    const LEGACY_TOKEN_KEY = "cargil_admin_token";
+    const DASHBOARD_URL = "dashboard.html";
+
+    const form = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const submitBtn = document.getElementById("submitBtn");
+    const submitLabel = document.getElementById("submitLabel");
+    const message = document.getElementById("message");
+    const togglePassword = document.getElementById("togglePassword");
+
+    const ICON_ERROR = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.01"/></svg>';
+    const ICON_OK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg>';
+
+    function showMessage(text, type) {
+      type = type || "error";
+      message.innerHTML = (type === "success" ? ICON_OK : ICON_ERROR) + "<span></span>";
+      message.querySelector("span").textContent = text;
+      message.className = "message " + type;
+    }
+
+    function clearMessage() {
+      message.textContent = "";
+      message.className = "message";
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitBtn.classList.toggle("loading", loading);
+      submitLabel.textContent = loading ? "Connexion en cours..." : "Se connecter";
+    }
+
+    async function readJson(response) {
+      try { return await response.json(); } catch (e) { return {}; }
+    }
+
+    togglePassword.addEventListener("click", function () {
+      const hidden = passwordInput.type === "password";
+      passwordInput.type = hidden ? "text" : "password";
+      togglePassword.setAttribute("aria-pressed", String(hidden));
+      togglePassword.setAttribute("aria-label", hidden ? "Masquer le mot de passe" : "Afficher le mot de passe");
+    });
+
+    [usernameInput, passwordInput].forEach(function (input) {
+      input.addEventListener("input", clearMessage);
+    });
+
+    async function validateExistingSession() {
+      localStorage.removeItem(LEGACY_TOKEN_KEY);
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) return;
+
+      try {
+        const response = await fetch(API_URL + "/admin-session", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({ action: "validate" })
+        });
+        const data = await readJson(response);
+
+        if (response.ok && data.success && data.valid) {
+          window.location.replace(DASHBOARD_URL);
+          return;
+        }
+      } catch (error) {
+        console.error("Validation de session impossible:", error);
+      }
+
+      localStorage.removeItem(TOKEN_KEY);
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      clearMessage();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showMessage("Veuillez remplir tous les champs.");
+        (username ? passwordInput : usernameInput).focus();
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(API_URL + "/admin-auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "login", username: username, password: password })
+        });
+        const data = await readJson(response);
+
+        if (!response.ok || !data.success || !data.token) {
+          throw new Error(data.message || data.error || "Identifiant ou mot de passe incorrect.");
+        }
+
+        localStorage.setItem(TOKEN_KEY, data.token);
+        passwordInput.value = "";
+        showMessage("Connexion réussie. Redirection en cours...", "success");
+
+        setTimeout(function () { window.location.replace(DASHBOARD_URL); }, 500);
+        return;
+
+      } catch (error) {
+        const offline = error instanceof TypeError;
+        showMessage(offline ? "Impossible de contacter le serveur. Vérifiez votre connexion." : error.message);
+      }
+
+      setLoading(false);
+    });
+
+    validateExistingSession();
+  </script>
+</body>
+</html>
