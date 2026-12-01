@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="robots" content="noindex, nofollow">
+  <title>PAYORAPAY | Transactions</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='28' fill='%230F766E'/%3E%3Cpath d='M30 34V80' stroke='%23fff' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3Cpath d='M30 34H46A16 16 0 0 1 46 66H30' stroke='%23fff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='46' cy='50' r='6' fill='%23F2994A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --teal: #0F766E; --teal-dark: #0B5C56; --teal-deep: #0A3A38; --teal-soft: #5EEAD4;
+      --ink: #0F1F1E; --muted: #5B6B69; --line: #D3DDDB; --paper: #F5F8F7;
+      --ok: #067647; --ok-bg: #ECFDF3;
+      --warn: #9A4F0C; --warn-bg: #FFF4E5;
+      --bad: #B42318; --bad-bg: #FEF3F2;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid rgba(15,118,110,.4); outline-offset: 2px; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; height: 68px; padding: 0 20px; display: flex; align-items: center; background: rgba(245,248,247,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top-left { display: flex; align-items: center; gap: 14px; }
+    .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; color: var(--teal); cursor: pointer; transition: border-color .15s; flex: none; }
+    .icon-btn:hover { border-color: var(--teal); }
+    .icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn.spin svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .logo-mark { width: 34px; height: 34px; display: block; }
+    .logo-word { font-size: 17px; font-weight: 600; letter-spacing: .12em; line-height: 1; }
+    .logo-word b { font-weight: 600; color: var(--teal); }
+    .logo-sub { display: block; margin-top: 4px; font-size: 11px; font-weight: 500; color: var(--muted); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    .heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 36em; }
+
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 30px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+    .stat.primary { background: var(--teal-deep); border-color: var(--teal-deep); color: #fff; }
+    .stat-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .primary .stat-label, .primary .stat-note { color: rgba(255,255,255,.7); }
+    .stat-value { font-size: 24px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+    .stat-note { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+
+    .toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .toolbar-row { display: flex; flex-direction: column; gap: 12px; }
+    .search-box { position: relative; flex: 1; }
+    .search-box svg { position: absolute; width: 18px; height: 18px; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-box input, .select { width: 100%; height: 48px; font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 10px; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .search-box input { padding: 0 14px 0 42px; }
+    .search-box input::placeholder { color: #8A9896; }
+    .select { padding: 0 14px; }
+    .search-box input:focus, .select:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15,118,110,.14); }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn { flex: none; height: 40px; padding: 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; }
+    .filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .filter-btn[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    .table-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .table-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .table-head strong { font-size: 16px; font-weight: 700; }
+    .count { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 14px; }
+    thead th { background: #F0F5F4; color: var(--muted); font-size: 12.5px; font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody td { padding: 16px; border-bottom: 1px solid #E6EDEB; vertical-align: middle; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover, tbody tr:focus-visible { background: #F3F9F8; }
+    .num, thead th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ref { font-weight: 700; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .muted { color: var(--muted); }
+    .strong { font-weight: 700; }
+    .person { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+    .link { color: var(--teal); font-weight: 700; }
+    td.status-cell, th.status-cell { text-align: center; }
+
+    .badge { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .st-succeeded { color: var(--ok); background: var(--ok-bg); }
+    .st-pending { color: var(--warn); background: var(--warn-bg); }
+    .st-failed, .st-cancelled { color: var(--bad); background: var(--bad-bg); }
+    .st-unknown { color: var(--muted); background: #EEF2F1; }
+    .type { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 8px; font-size: 12.5px; font-weight: 700; }
+    .type svg { width: 14px; height: 14px; }
+    .type.incoming { color: var(--teal-dark); background: #E0F2EF; }
+    .type.outgoing { color: var(--warn); background: var(--warn-bg); }
+    .type.other { color: var(--muted); background: #EEF2F1; }
+
+    .empty { padding: 56px 20px; text-align: center; color: var(--muted); font-size: 15px; }
+    .empty.error { color: var(--bad); }
+    .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .pagination span { font-size: 13.5px; color: var(--muted); }
+    .page-buttons { display: flex; gap: 8px; }
+    .page-buttons button { height: 40px; padding: 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--teal); cursor: pointer; }
+    .page-buttons button:hover:not(:disabled) { border-color: var(--teal); }
+    .page-buttons button:disabled { opacity: .4; cursor: not-allowed; }
+    .scroll-hint { display: none; padding: 8px 20px 0; font-size: 12.5px; color: var(--muted); }
+
+    .overlay { position: fixed; inset: 0; z-index: 40; background: rgba(10,30,28,.55); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+    .overlay.open { opacity: 1; visibility: visible; }
+    .sidebar { position: fixed; z-index: 41; top: 0; left: 0; width: min(310px, 86%); height: 100%; background: var(--teal-deep); color: #fff; transform: translateX(-105%); visibility: hidden; transition: transform .28s ease, visibility .28s; display: flex; flex-direction: column; padding: 22px 16px; --tile: #14B8A6; }
+    .sidebar.open { transform: translateX(0); visibility: visible; }
+    .sidebar .logo-word b { color: var(--teal-soft); }
+    .sidebar .logo-sub { color: rgba(255,255,255,.55); }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .close-btn { width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: transparent; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+    .close-btn:hover { background: rgba(255,255,255,.08); }
+    .menu-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5); margin: 0 0 10px 12px; }
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
+    .menu-item { display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 12px; border-radius: 10px; border: 0; background: transparent; color: rgba(255,255,255,.85); text-decoration: none; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: background .15s; }
+    .menu-item:hover { background: rgba(255,255,255,.07); }
+    .menu-item svg { width: 20px; height: 20px; flex: none; color: var(--teal-soft); }
+    .menu-item.active { background: rgba(94,234,212,.14); color: #fff; }
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); }
+    .sidebar-footer .menu-item, .sidebar-footer .menu-item svg { color: #FDA29B; }
+
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(10,30,28,.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal.show { display: flex; }
+    .modal-content { width: 100%; max-width: 720px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; }
+    .modal-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 18px 22px; background: #fff; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { font-size: 19px; font-weight: 800; }
+    .modal-close { width: 36px; height: 36px; background: #EEF2F1; border: 0; border-radius: 9px; font-size: 22px; line-height: 1; cursor: pointer; }
+    .modal-body { padding: 22px; }
+    .detail-hero { background: var(--teal-deep); color: #fff; border-radius: 14px; padding: 20px; margin-bottom: 8px; }
+    .detail-hero small { color: rgba(255,255,255,.7); font-size: 13px; font-weight: 600; }
+    .detail-amount { font-size: clamp(26px, 6vw, 34px); font-weight: 800; letter-spacing: -.02em; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    .detail-title { font-size: 14px; font-weight: 700; margin: 24px 0 12px; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .detail-item { background: var(--paper); border: 1px solid #E6EDEB; border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .detail-item small { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+    .detail-item strong { display: block; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .detail-text { background: var(--paper); border: 1px solid #E6EDEB; border-radius: 10px; padding: 13px 14px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; white-space: pre-wrap; }
+
+    @media (max-width: 899px) { .scroll-hint { display: block; } }
+    @media (max-width: 480px) { .detail-grid { grid-template-columns: 1fr; } }
+    @media (min-width: 700px) {
+      main { padding: 36px 28px 64px; }
+      .stats { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+      .toolbar-row { flex-direction: row; align-items: center; justify-content: space-between; }
+      .search-box { flex: 0 1 400px; }
+      .select { width: 230px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="payorapay-mark" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="28" fill="var(--tile, #0F766E)"/>
+        <path d="M30 34V80" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path d="M30 34H46A16 16 0 0 1 46 66H30" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="46" cy="50" r="6" fill="#F2994A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="icon-btn" id="openMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="logo" href="dashboard" aria-label="PAYORAPAY, tableau de bord">
+        <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+        <span><span class="logo-word">PAY<b>ORA</b>PAY</span><span class="logo-sub">Administration</span></span>
+      </a>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-header">
+      <a class="logo" href="dashboard" aria-label="PAYORAPAY, tableau de bord">
+        <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+        <span><span class="logo-word">PAY<b>ORA</b>PAY</span><span class="logo-sub">Espace administrateur</span></span>
+      </a>
+      <button class="close-btn" id="closeMenu" aria-label="Fermer le menu">×</button>
+    </div>
+    <div class="menu-label">Menu principal</div>
+    <nav class="menu-list">
+      <a class="menu-item" href="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+        Tableau de bord
+      </a>
+      <a class="menu-item" href="deposits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Dépôts
+      </a>
+      <a class="menu-item" href="withdrawals">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Retraits
+      </a>
+      <a class="menu-item active" href="transactions" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r="1"/></svg>
+        Transactions
+      </a>
+      <a class="menu-item" href="accounts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        Comptes de retrait
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="menu-item" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>
+        Se déconnecter
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="heading">
+      <div>
+        <h1>Transactions</h1>
+        <p class="subtitle">Consultez et examinez l'ensemble des opérations de la plateforme.</p>
+      </div>
+      <button class="icon-btn" id="refreshBtn" aria-label="Actualiser les transactions" title="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"/><path d="M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+      </button>
+    </section>
+
+    <section class="stats" aria-label="Résumé des transactions">
+      <div class="stat primary"><div class="stat-label">Transactions chargées</div><div class="stat-value" id="totalCount">—</div><div class="stat-note">Opérations récupérées</div></div>
+      <div class="stat"><div class="stat-label">Dépôts</div><div class="stat-value" id="incomingCount">—</div><div class="stat-note">Transactions entrantes</div></div>
+      <div class="stat"><div class="stat-label">Retraits</div><div class="stat-value" id="outgoingCount">—</div><div class="stat-note">Transactions sortantes</div></div>
+      <div class="stat"><div class="stat-label">En attente</div><div class="stat-value" id="pendingCount">—</div><div class="stat-note">Opérations non terminées</div></div>
+    </section>
+
+    <section aria-label="Journal des transactions">
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+            <input id="searchInput" type="search" placeholder="Rechercher une référence, un numéro, un bénéficiaire" aria-label="Rechercher une transaction" autocomplete="off">
+          </div>
+          <select class="select" id="statusFilter" aria-label="Filtrer par statut">
+            <option value="all">Tous les statuts</option>
+            <option value="pending">En attente</option>
+            <option value="succeeded">Réussies / Payées</option>
+            <option value="failed">Échouées</option>
+            <option value="cancelled">Annulées</option>
+          </select>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrer par type">
+          <button class="filter-btn" data-direction="all" aria-pressed="true">Toutes</button>
+          <button class="filter-btn" data-direction="incoming" aria-pressed="false">Dépôts</button>
+          <button class="filter-btn" data-direction="outgoing" aria-pressed="false">Retraits</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-head">
+          <strong>Journal des transactions</strong>
+          <span class="count" id="resultCount">Chargement...</span>
+        </div>
+        <p class="scroll-hint">Faites glisser le tableau pour voir toutes les colonnes.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Référence</th>
+                <th scope="col">Date</th>
+                <th scope="col">Type</th>
+                <th scope="col">Client / Bénéficiaire</th>
+                <th scope="col" class="num">Montant</th>
+                <th scope="col" class="status-cell">Statut</th>
+                <th scope="col">Détails</th>
+              </tr>
+            </thead>
+            <tbody id="transactionRows">
+              <tr><td colspan="7"><div class="empty">Chargement des transactions...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="pageInfo">Page 1</span>
+          <div class="page-buttons">
+            <button type="button" id="prevBtn" disabled>Précédent</button>
+            <button type="button" id="nextBtn" disabled>Suivant</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2 id="detailTitle">Détails de la transaction</h2>
+        <button type="button" class="modal-close" id="closeDetail" aria-label="Fermer">×</button>
+      </div>
+      <div class="modal-body" id="detailContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/admin-dashboard";
+    const TOKEN_KEY = "payorapay_admin_token";
+    const LOGIN_URL = "/login";
+    const PAGE_SIZE = 10;
+
+    let transactions = [];
+    let filtered = [];
+    let pageRows = [];
+    let currentPage = 1;
+    let currentDirection = "all";
+    let lastFocus = null;
+
+    const $ = function (id) { return document.getElementById(id); };
+
+    function esc(value) {
+      return String(value == null || value === "" ? "—" : value).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c];
+      });
+    }
+    function money(value) {
+      if (value == null || value === "") return "—";
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "—";
+      return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(n) + " XOF";
+    }
+    function formatDate(value) {
+      if (!value) return "—";
+      const d = new Date(value);
+      if (isNaN(d.getTime())) return "—";
+      return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+    }
+
+    const STATUS = { pending: "En attente", succeeded: "Réussie / Payée", failed: "Échouée", cancelled: "Annulée" };
+    function statusLabel(s) { return STATUS[s] || s || "Inconnu"; }
+    function badge(s) { return '<span class="badge ' + (STATUS[s] ? "st-" + s : "st-unknown") + '">' + esc(statusLabel(s)) + "</span>"; }
+    function directionLabel(d) { return d === "incoming" ? "Dépôt" : d === "outgoing" ? "Retrait" : "Autre"; }
+
+    const ARROW_IN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    const ARROW_OUT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>';
+    function typeTag(d) {
+      const cls = d === "incoming" ? "incoming" : d === "outgoing" ? "outgoing" : "other";
+      return '<span class="type ' + cls + '">' + (d === "incoming" ? ARROW_IN : d === "outgoing" ? ARROW_OUT : "") + esc(directionLabel(d)) + "</span>";
+    }
+
+    async function api(action, extra) {
+      const token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        window.location.replace(LOGIN_URL);
+        throw new Error("Session administrateur absente.");
+      }
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify(Object.assign({ action: action }, extra || {}))
+      });
+      let data = {};
+      try { data = await response.json(); } catch (e) {}
+
+      if (response.status === 401 || response.status === 403) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.replace(LOGIN_URL);
+        throw new Error("Session expirée.");
+      }
+      if (!response.ok || data.success === false || data.error) {
+        throw new Error(data.error || data.message || "Une erreur est survenue.");
+      }
+      return data;
+    }
+
+    function getReference(t) { return t.reference || t.provider_reference || t.provider_payment_id || t.id || "Sans référence"; }
+    function getPerson(t) {
+      return t.withdrawal_account_holder_snapshot || t.customer_name || t.account_holder ||
+        t.customer_phone || t.phone || t.withdrawal_account_number_snapshot || "Non renseigné";
+    }
+    function getDate(t) { return t.created_at || t.updated_at || t.completed_at; }
+
+    function updateStats() {
+      $("totalCount").textContent = transactions.length.toLocaleString("fr-FR");
+      $("incomingCount").textContent = transactions.filter(function (t) { return t.direction === "incoming"; }).length.toLocaleString("fr-FR");
+      $("outgoingCount").textContent = transactions.filter(function (t) { return t.direction === "outgoing"; }).length.toLocaleString("fr-FR");
+      $("pendingCount").textContent = transactions.filter(function (t) { return t.status === "pending"; }).length.toLocaleString("fr-FR");
+    }
+
+    function applyFilters() {
+      const search = $("searchInput").value.trim().toLowerCase();
+      const status = $("statusFilter").value;
+
+      filtered = transactions.filter(function (t) {
+        if (currentDirection !== "all" && t.direction !== currentDirection) return false;
+        if (status !== "all" && t.status !== status) return false;
+        if (!search) return true;
+        return [getReference(t), getPerson(t), t.customer_phone, t.withdrawal_account_number_snapshot, t.provider_payment_id, t.provider_reference, t.description]
+          .join(" ").toLowerCase().indexOf(search) !== -1;
+      });
+
+      currentPage = 1;
+      render();
+    }
+
+    function render() {
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * PAGE_SIZE;
+      pageRows = filtered.slice(start, start + PAGE_SIZE);
+
+      $("resultCount").textContent = filtered.length.toLocaleString("fr-FR") + " résultat" + (filtered.length > 1 ? "s" : "");
+      $("pageInfo").textContent = filtered.length
+        ? "Affichage de " + (start + 1) + " à " + (start + pageRows.length) + " sur " + filtered.length.toLocaleString("fr-FR")
+        : "Aucun résultat";
+      $("prevBtn").disabled = currentPage <= 1;
+      $("nextBtn").disabled = currentPage >= totalPages;
+
+      if (!pageRows.length) {
+        $("transactionRows").innerHTML = '<tr><td colspan="7"><div class="empty">Aucune transaction trouvée.</div></td></tr>';
+        return;
+      }
+
+      $("transactionRows").innerHTML = pageRows.map(function (t, i) {
+        return '<tr data-i="' + i + '" tabindex="0" aria-label="Voir les détails de la transaction">' +
+          '<td class="ref" title="' + esc(getReference(t)) + '">' + esc(getReference(t)) + "</td>" +
+          '<td class="muted">' + esc(formatDate(getDate(t))) + "</td>" +
+          "<td>" + typeTag(t.direction) + "</td>" +
+          '<td class="person">' + esc(getPerson(t)) + "</td>" +
+          '<td class="num strong">' + esc(money(t.requested_amount)) + "</td>" +
+          '<td class="status-cell">' + badge(t.status) + "</td>" +
+          '<td><span class="link">Consulter</span></td>' +
+          "</tr>";
+      }).join("");
+    }
+
+    function detailItem(label, value) {
+      return '<div class="detail-item"><small>' + esc(label) + "</small><strong>" +
+        esc(value == null || value === "" ? "Non renseigné" : value) + "</strong></div>";
+    }
+
+    function openDetails(t) {
+      lastFocus = document.activeElement;
+      const incoming = t.direction === "incoming";
+
+      $("detailContent").innerHTML =
+        '<div class="detail-hero">' +
+          "<small>" + esc(directionLabel(t.direction)) + " · " + esc(statusLabel(t.status)) + "</small>" +
+          '<div class="detail-amount">' + esc(money(t.requested_amount)) + "</div>" +
+          "<small>Référence : " + esc(getReference(t)) + "</small>" +
+        "</div>" +
+
+        '<div class="detail-title">Informations générales</div><div class="detail-grid">' +
+          detailItem("Référence interne", t.reference || t.id) +
+          detailItem("Type d'opération", directionLabel(t.direction)) +
+          detailItem("Statut", statusLabel(t.status)) +
+          detailItem("Date de création", formatDate(t.created_at)) +
+          detailItem("Dernière modification", formatDate(t.updated_at)) +
+          detailItem("Devise", t.currency || "XOF") +
+        "</div>" +
+
+        '<div class="detail-title">Détails financiers</div><div class="detail-grid">' +
+          detailItem("Montant demandé", money(t.requested_amount)) +
+          detailItem("Frais", money(t.fee_amount)) +
+          detailItem("Montant net", money(t.net_amount)) +
+          detailItem("Montant fournisseur", money(t.provider_amount)) +
+        "</div>" +
+
+        '<div class="detail-title">' + (incoming ? "Informations du paiement" : "Informations du bénéficiaire") + '</div><div class="detail-grid">' +
+          detailItem(incoming ? "Téléphone du client" : "Nom du bénéficiaire", incoming ? t.customer_phone : t.withdrawal_account_holder_snapshot) +
+          detailItem(incoming ? "Opérateur / Source" : "Opérateur", incoming ? t.source : t.withdrawal_operator_name_snapshot) +
+          detailItem("Numéro du compte", incoming ? t.customer_phone : t.withdrawal_account_number_snapshot) +
+          detailItem("Code opérateur", t.withdrawal_operator_code_snapshot) +
+          detailItem("Pays", t.withdrawal_country_code_snapshot) +
+        "</div>" +
+
+        '<div class="detail-title">Références du fournisseur</div><div class="detail-grid">' +
+          detailItem("Référence fournisseur", t.provider_reference) +
+          detailItem("Identifiant du paiement", t.provider_payment_id) +
+        "</div>" +
+
+        '<div class="detail-title">Description</div>' +
+        '<div class="detail-text">' + esc(t.description || "Aucune description disponible.") + "</div>" +
+
+        '<div class="detail-title">Informations complémentaires</div>' +
+        '<div class="detail-text" id="metadataContent"></div>';
+
+      const metadata = t.metadata;
+      $("metadataContent").textContent = metadata
+        ? (typeof metadata === "string" ? metadata : JSON.stringify(metadata, null, 2))
+        : "Aucune information complémentaire disponible.";
+
+      $("detailModal").classList.add("show");
+      $("closeDetail").focus();
+    }
+
+    function closeDetails() {
+      $("detailModal").classList.remove("show");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    async function loadTransactions() {
+      $("refreshBtn").disabled = true;
+      $("refreshBtn").classList.add("spin");
+      $("resultCount").textContent = "Chargement...";
+
+      try {
+        const data = await api("transactions", { limit: 100, offset: 0 });
+        if (!Array.isArray(data.transactions)) {
+          throw new Error("Format de réponse inattendu : transactions introuvables.");
+        }
+        transactions = data.transactions.slice();
+        transactions.sort(function (a, b) { return new Date(getDate(b) || 0) - new Date(getDate(a) || 0); });
+        updateStats();
+        applyFilters();
+      } catch (error) {
+        console.error("Transactions:", error);
+        const offline = error instanceof TypeError;
+        $("transactionRows").innerHTML = '<tr><td colspan="7"><div class="empty error">' +
+          esc(offline ? "Impossible de contacter le serveur. Vérifiez votre connexion." : error.message) + "</div></td></tr>";
+        $("resultCount").textContent = "Erreur de chargement";
+      } finally {
+        $("refreshBtn").classList.remove("spin");
+        $("refreshBtn").disabled = false;
+      }
+    }
+
+    /* Événements */
+    $("transactionRows").addEventListener("click", function (e) {
+      const tr = e.target.closest("tr[data-i]");
+      if (tr) openDetails(pageRows[Number(tr.dataset.i)]);
+    });
+    $("transactionRows").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const tr = e.target.closest("tr[data-i]");
+      if (tr) { e.preventDefault(); openDetails(pageRows[Number(tr.dataset.i)]); }
+    });
+
+    document.querySelectorAll("[data-direction]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        currentDirection = btn.dataset.direction;
+        document.querySelectorAll("[data-direction]").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        applyFilters();
+      });
+    });
+
+    $("searchInput").addEventListener("input", applyFilters);
+    $("statusFilter").addEventListener("change", applyFilters);
+    $("refreshBtn").addEventListener("click", loadTransactions);
+    $("prevBtn").addEventListener("click", function () { if (currentPage > 1) { currentPage--; render(); } });
+    $("nextBtn").addEventListener("click", function () { if (currentPage < Math.ceil(filtered.length / PAGE_SIZE)) { currentPage++; render(); } });
+
+    $("closeDetail").addEventListener("click", closeDetails);
+    $("detailModal").addEventListener("click", function (e) { if (e.target === $("detailModal")) closeDetails(); });
+
+    function openMenu() {
+      $("sidebar").classList.add("open");
+      $("overlay").classList.add("open");
+      $("openMenu").setAttribute("aria-expanded", "true");
+      $("closeMenu").focus();
+    }
+    function closeMenu() {
+      if (!$("sidebar").classList.contains("open")) return;
+      $("sidebar").classList.remove("open");
+      $("overlay").classList.remove("open");
+      $("openMenu").setAttribute("aria-expanded", "false");
+      $("openMenu").focus();
+    }
+    $("openMenu").addEventListener("click", openMenu);
+    $("closeMenu").addEventListener("click", closeMenu);
+    $("overlay").addEventListener("click", closeMenu);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if ($("detailModal").classList.contains("show")) closeDetails(); else closeMenu();
+    });
+
+    $("logoutBtn").addEventListener("click", function () {
+      localStorage.removeItem(TOKEN_KEY);
+      window.location.replace(LOGIN_URL);
+    });
+
+    loadTransactions();
+  </script>
+</body>
+</html>
