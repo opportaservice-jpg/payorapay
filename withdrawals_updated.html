@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="robots" content="noindex, nofollow">
+  <title>PAYORAPAY | Retraits Mobile Money et crypto</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Crect width='96' height='96' rx='28' fill='%230F766E'/%3E%3Cpath d='M30 34V80' stroke='%23fff' stroke-width='10' stroke-linecap='round' fill='none'/%3E%3Cpath d='M30 34H46A16 16 0 0 1 46 66H30' stroke='%23fff' stroke-width='10' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='46' cy='50' r='6' fill='%23F2994A'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --teal: #0F766E; --teal-dark: #0B5C56; --teal-deep: #0A3A38; --teal-soft: #5EEAD4;
+      --ink: #0F1F1E; --muted: #5B6B69; --line: #D3DDDB; --paper: #F5F8F7;
+      --ok: #067647; --ok-bg: #ECFDF3;
+      --warn: #9A4F0C; --warn-bg: #FFF4E5;
+      --bad: #B42318; --bad-bg: #FEF3F2;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 3px solid rgba(15,118,110,.4); outline-offset: 2px; }
+
+    .topbar { position: sticky; top: 0; z-index: 10; height: 68px; padding: 0 20px; display: flex; align-items: center; background: rgba(245,248,247,.94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+    .top-left { display: flex; align-items: center; gap: 14px; }
+    .icon-btn { width: 42px; height: 42px; display: grid; place-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; color: var(--teal); cursor: pointer; transition: border-color .15s; flex: none; }
+    .icon-btn:hover { border-color: var(--teal); }
+    .icon-btn:disabled { opacity: .5; cursor: not-allowed; }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn.spin svg { animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; }
+    .logo-mark { width: 34px; height: 34px; display: block; }
+    .logo-word { font-size: 17px; font-weight: 600; letter-spacing: .12em; line-height: 1; }
+    .logo-word b { font-weight: 600; color: var(--teal); }
+    .logo-sub { display: block; margin-top: 4px; font-size: 11px; font-weight: 500; color: var(--muted); }
+
+    main { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+    .heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 26px; }
+    h1 { font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 36em; }
+
+    .withdraw-card { background: var(--teal-deep); color: #fff; border-radius: 16px; padding: 24px; margin-bottom: 28px; display: flex; flex-direction: column; gap: 18px; }
+    .withdraw-card h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .withdraw-card p { font-size: 14.5px; color: rgba(255,255,255,.72); max-width: 34em; }
+
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 24px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .15s, transform .1s; }
+    .btn:active { transform: scale(.985); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-light { background: #fff; color: var(--teal-deep); }
+    .btn-light:hover:not(:disabled) { background: #E6FFFA; }
+    .btn-primary { background: var(--teal); color: #fff; width: 100%; }
+    .btn-primary:hover:not(:disabled) { background: var(--teal-dark); }
+
+    .stats { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin-bottom: 30px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+    .stat-label { font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+    .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -.01em; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    .stat-note { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+
+    .toolbar { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+    .search-box { position: relative; }
+    .search-box svg { position: absolute; width: 18px; height: 18px; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-box input { width: 100%; height: 48px; padding: 0 14px 0 42px; font-size: 15px; background: #fff; border: 1px solid var(--line); border-radius: 10px; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .search-box input::placeholder { color: #8A9896; }
+    .search-box input:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15,118,110,.14); }
+    .filters { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+    .filters::-webkit-scrollbar { display: none; }
+    .filter-btn { flex: none; height: 40px; padding: 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; }
+    .filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+    .filter-btn[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+    .table-card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    .table-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--line); }
+    .table-head strong { font-size: 16px; font-weight: 700; }
+    .count { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: 14px; }
+    thead th { background: #F0F5F4; color: var(--muted); font-size: 12.5px; font-weight: 700; text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    tbody td { padding: 16px; border-bottom: 1px solid #E6EDEB; vertical-align: middle; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr { cursor: pointer; transition: background .12s; }
+    tbody tr:hover, tbody tr:focus-visible { background: #F3F9F8; }
+    .num, thead th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .ref { font-weight: 700; max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+    .muted { color: var(--muted); }
+    .strong { font-weight: 700; }
+    .who small { display: block; color: var(--muted); font-size: 12.5px; }
+    td.status-cell, th.status-cell { text-align: center; }
+
+    .badge { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 12px; border-radius: 99px; font-size: 12.5px; font-weight: 700; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .st-succeeded { color: var(--ok); background: var(--ok-bg); }
+    .st-pending { color: var(--warn); background: var(--warn-bg); }
+    .st-failed, .st-cancelled { color: var(--bad); background: var(--bad-bg); }
+    .st-unknown { color: var(--muted); background: #EEF2F1; }
+
+    .empty { padding: 56px 20px; text-align: center; color: var(--muted); font-size: 15px; }
+    .empty.error { color: var(--bad); }
+    .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-top: 1px solid var(--line); }
+    .pagination span { font-size: 13.5px; color: var(--muted); }
+    .page-buttons { display: flex; gap: 8px; }
+    .page-buttons button { height: 40px; padding: 0 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--teal); cursor: pointer; }
+    .page-buttons button:hover:not(:disabled) { border-color: var(--teal); }
+    .page-buttons button:disabled { opacity: .4; cursor: not-allowed; }
+    .scroll-hint { display: none; padding: 8px 20px 0; font-size: 12.5px; color: var(--muted); }
+
+    .overlay { position: fixed; inset: 0; z-index: 40; background: rgba(10,30,28,.55); opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+    .overlay.open { opacity: 1; visibility: visible; }
+    .sidebar { position: fixed; z-index: 41; top: 0; left: 0; width: min(310px, 86%); height: 100%; background: var(--teal-deep); color: #fff; transform: translateX(-105%); visibility: hidden; transition: transform .28s ease, visibility .28s; display: flex; flex-direction: column; padding: 22px 16px; --tile: #14B8A6; }
+    .sidebar.open { transform: translateX(0); visibility: visible; }
+    .sidebar .logo-word b { color: var(--teal-soft); }
+    .sidebar .logo-sub { color: rgba(255,255,255,.55); }
+    .sidebar-header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 22px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,.12); }
+    .close-btn { width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.2); border-radius: 10px; background: transparent; color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+    .close-btn:hover { background: rgba(255,255,255,.08); }
+    .menu-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,.5); margin: 0 0 10px 12px; }
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
+    .menu-item { display: flex; align-items: center; gap: 13px; width: 100%; padding: 13px 12px; border-radius: 10px; border: 0; background: transparent; color: rgba(255,255,255,.85); text-decoration: none; font-size: 15px; font-weight: 600; cursor: pointer; text-align: left; transition: background .15s; }
+    .menu-item:hover { background: rgba(255,255,255,.07); }
+    .menu-item svg { width: 20px; height: 20px; flex: none; color: var(--teal-soft); }
+    .menu-item.active { background: rgba(94,234,212,.14); color: #fff; }
+    .sidebar-footer { margin-top: auto; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.12); }
+    .sidebar-footer .menu-item, .sidebar-footer .menu-item svg { color: #FDA29B; }
+
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(10,30,28,.6); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .modal.show { display: flex; }
+    .modal-content { width: 100%; max-width: 500px; max-height: 92vh; overflow: auto; background: #fff; border-radius: 16px; padding: 22px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+    .modal-head h2 { font-size: 19px; font-weight: 800; }
+    .modal-close { width: 36px; height: 36px; background: #EEF2F1; border: 0; border-radius: 9px; font-size: 22px; line-height: 1; cursor: pointer; }
+
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+    .field input, .field select { width: 100%; height: 50px; padding: 0 14px; font-size: 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; outline: none; transition: border-color .15s, box-shadow .15s; }
+    .field input:focus, .field select:focus { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15,118,110,.14); }
+    .field-error { display: none; margin-top: 6px; font-size: 13px; color: var(--bad); }
+    .field.invalid .field-error { display: block; }
+    .field.invalid input, .field.invalid select { border-color: var(--bad); }
+
+    .account-preview { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; margin-bottom: 18px; display: none; }
+    .account-preview.show { display: block; }
+    .account-preview div, .calc-row, .detail-row { display: flex; justify-content: space-between; gap: 14px; font-size: 14px; }
+    .account-preview div { padding: 6px 0; }
+    .account-preview span, .detail-row span:first-child { color: var(--muted); flex: none; }
+    .account-preview strong, .detail-row strong { text-align: right; overflow-wrap: anywhere; max-width: 62%; font-weight: 700; }
+
+    .calculation { background: #F0F5F4; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+    .calc-row { padding: 6px 0; }
+    .calc-row span { color: var(--muted); }
+    .calc-row.total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 12px; font-size: 16px; }
+    .calc-row.total span { color: var(--ink); font-weight: 700; }
+    .calc-row.total strong { color: var(--teal); font-weight: 800; }
+    .notice { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+    .detail-row { padding: 13px 0; border-bottom: 1px solid #E6EDEB; }
+    .modal-badge { margin-bottom: 8px; }
+
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--teal-deep); color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 14px; z-index: 100; display: none; max-width: 90%; }
+    .toast.show { display: block; }
+
+    @media (max-width: 899px) { .scroll-hint { display: block; } }
+    @media (min-width: 700px) {
+      main { padding: 36px 28px 64px; }
+      .stats { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 16px; }
+      .toolbar { flex-direction: row; align-items: center; justify-content: space-between; }
+      .search-box { flex: 0 1 380px; }
+      .withdraw-card { flex-direction: row; align-items: center; justify-content: space-between; gap: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="payorapay-mark" viewBox="0 0 96 96">
+        <rect width="96" height="96" rx="28" fill="var(--tile, #0F766E)"/>
+        <path d="M30 34V80" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" fill="none"/>
+        <path d="M30 34H46A16 16 0 0 1 46 66H30" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="46" cy="50" r="6" fill="#F2994A"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="top-left">
+      <button class="icon-btn" id="openMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="logo" href="dashboard" aria-label="PAYORAPAY, tableau de bord">
+        <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+        <span><span class="logo-word">PAY<b>ORA</b>PAY</span><span class="logo-sub">Administration</span></span>
+      </a>
+    </div>
+  </header>
+
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Menu principal">
+    <div class="sidebar-header">
+      <a class="logo" href="dashboard" aria-label="PAYORAPAY, tableau de bord">
+        <svg class="logo-mark" aria-hidden="true"><use href="#payorapay-mark"/></svg>
+        <span><span class="logo-word">PAY<b>ORA</b>PAY</span><span class="logo-sub">Espace administrateur</span></span>
+      </a>
+      <button class="close-btn" id="closeMenu" aria-label="Fermer le menu">×</button>
+    </div>
+    <div class="menu-label">Menu principal</div>
+    <nav class="menu-list">
+      <a class="menu-item" href="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/></svg>
+        Tableau de bord
+      </a>
+      <a class="menu-item" href="deposits">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        Dépôts
+      </a>
+      <a class="menu-item active" href="withdrawals" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        Retraits
+      </a>
+      <a class="menu-item" href="transactions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="7" cy="7" r="1"/></svg>
+        Transactions
+      </a>
+      <a class="menu-item" href="accounts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        Comptes de retrait
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <button type="button" class="menu-item" id="logoutBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4"/><path d="M16 8l4 4-4 4"/><path d="M20 12H9"/></svg>
+        Se déconnecter
+      </button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="heading">
+      <div>
+        <h1>Gestion des retraits</h1>
+        <p class="subtitle">Effectuez une demande de retrait et consultez son historique.</p>
+      </div>
+      <button class="icon-btn" id="refreshBtn" aria-label="Actualiser les retraits" title="Actualiser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12"/><path d="M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+      </button>
+    </section>
+
+    <section class="withdraw-card">
+      <div>
+        <h2>Effectuer un retrait</h2>
+        <p>Créez une demande de retrait vers un compte Mobile Money ou une adresse crypto enregistrée.</p>
+      </div>
+      <button type="button" class="btn btn-light" id="withdrawBtn">Effectuer un retrait</button>
+    </section>
+
+    <section class="stats" aria-label="Résumé des retraits">
+      <div class="stat"><div class="stat-label">Total des retraits</div><div class="stat-value" id="totalAmount">— XOF</div><div class="stat-note">Demandes enregistrées</div></div>
+      <div class="stat"><div class="stat-label">En attente</div><div class="stat-value" id="pendingCount">—</div><div class="stat-note">Demandes à traiter</div></div>
+      <div class="stat"><div class="stat-label">Validés ou payés</div><div class="stat-value" id="paidCount">—</div><div class="stat-note">Retraits terminés</div></div>
+      <div class="stat"><div class="stat-label">Frais de retrait</div><div class="stat-value" id="feeAmount">— XOF</div><div class="stat-note">Frais des demandes enregistrées</div></div>
+    </section>
+
+    <section aria-label="Historique des retraits">
+      <div class="toolbar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg>
+          <input id="searchInput" type="search" placeholder="Rechercher une référence ou un bénéficiaire" aria-label="Rechercher un retrait" autocomplete="off">
+        </div>
+        <div class="filters" role="group" aria-label="Filtrer par statut">
+          <button class="filter-btn" data-filter="all" aria-pressed="true">Tous</button>
+          <button class="filter-btn" data-filter="pending" aria-pressed="false">En attente</button>
+          <button class="filter-btn" data-filter="succeeded" aria-pressed="false">Payés</button>
+          <button class="filter-btn" data-filter="failed" aria-pressed="false">Échoués</button>
+          <button class="filter-btn" data-filter="cancelled" aria-pressed="false">Annulés</button>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-head">
+          <strong>Demandes de retrait</strong>
+          <span class="count" id="resultCount">Chargement...</span>
+        </div>
+        <p class="scroll-hint">Faites glisser le tableau pour voir toutes les colonnes.</p>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Référence</th>
+                <th scope="col">Date</th>
+                <th scope="col">Bénéficiaire</th>
+                <th scope="col">Numéro / adresse</th>
+                <th scope="col">Méthode</th>
+                <th scope="col" class="num">Montant</th>
+                <th scope="col" class="num">Frais</th>
+                <th scope="col" class="num">Net XOF</th>
+                <th scope="col" class="num">Montant envoyé</th>
+                <th scope="col" class="status-cell">Statut</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr><td colspan="10"><div class="empty">Chargement des retraits...</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <span id="pageInfo">Page 1</span>
+          <div class="page-buttons">
+            <button type="button" id="prevPage" disabled>Précédent</button>
+            <button type="button" id="nextPage" disabled>Suivant</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="createModal" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2 id="createTitle">Nouvelle demande de retrait</h2>
+        <button type="button" class="modal-close" data-close="createModal" aria-label="Fermer">×</button>
+      </div>
+
+      <div class="field" id="accountField">
+        <label for="accountSelect">Compte destinataire</label>
+        <select id="accountSelect"><option value="">Chargement des comptes...</option></select>
+        <div class="field-error">Sélectionnez un compte de retrait.</div>
+      </div>
+
+      <div class="account-preview" id="accountPreview">
+        <div><span>Opérateur</span><strong id="previewOperator">—</strong></div>
+        <div><span id="previewAddressLabel">Numéro</span><strong id="previewNumber">—</strong></div>
+        <div id="previewNetworkRow" style="display:none"><span>Réseau</span><strong id="previewNetwork">—</strong></div>
+        <div><span id="previewHolderLabel">Bénéficiaire</span><strong id="previewHolder">—</strong></div>
+      </div>
+
+      <div class="field" id="amountField">
+        <label for="amountInput">Montant à retirer (XOF)</label>
+        <input id="amountInput" type="number" inputmode="numeric" min="1000" step="1" placeholder="Minimum : 1 000 XOF">
+        <div class="field-error">Saisissez un montant valide.</div>
+      </div>
+
+      <div class="calculation">
+        <div class="calc-row"><span>Montant demandé</span><strong id="calcAmount">0 XOF</strong></div>
+        <div class="calc-row"><span id="calcFeeLabel">Frais de retrait (5 %)</span><strong id="calcFee">0 XOF</strong></div>
+        <div class="calc-row total"><span>Montant net après frais</span><strong id="calcNet">0 XOF</strong></div>
+        <div class="calc-row" id="calcCryptoRow" style="display:none"><span id="calcCryptoLabel">Montant crypto estimé</span><strong id="calcCrypto">—</strong></div>
+      </div>
+
+      <p class="notice" id="withdrawalNotice">Minimum Mobile Money : 1 000 XOF. Frais : 5 %. La demande sera enregistrée « En attente » puis traitée dans le panel de gestion des retraits.</p>
+      <button type="button" class="btn btn-primary" id="submitWithdrawal">Confirmer la demande</button>
+    </div>
+  </div>
+
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="modal-content">
+      <div class="modal-head">
+        <h2 id="detailTitle">Détails du retrait</h2>
+        <button type="button" class="modal-close" data-close="detailModal" aria-label="Fermer">×</button>
+      </div>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const API_URL = "https://kbfnuyojfmhohdbhmmyx.supabase.co/functions/v1/admin-dashboard";
+    const TOKEN_KEY = "payorapay_admin_token";
+    const LOGIN_URL = "/login";
+    const DEFAULT_RATES = { mobile_money_minimum_xof: 1000, mobile_money_fee_percent: 5, crypto_minimum_xof: 5000, crypto_fee_percent: 15, usdt_xof_rate: 0, trx_xof_rate: 0 };
+    let withdrawalRates = Object.assign({}, DEFAULT_RATES);
+
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) window.location.replace(LOGIN_URL);
+
+    const $ = function (id) { return document.getElementById(id); };
+
+    let accounts = [];
+    let withdrawals = [];
+    let pageRows = [];
+    let filter = "all";
+    let page = 1;
+    const pageSize = 10;
+    let lastFocus = null;
+
+    function safe(v) {
+      return String(v == null || v === "" ? "Non renseigné" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[c];
+      });
+    }
+    function money(v) {
+      return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(Number(v || 0)) + " XOF";
+    }
+    function dateFormat(v) {
+      if (!v) return "Date inconnue";
+      const d = new Date(v);
+      if (isNaN(d.getTime())) return "Date inconnue";
+      return new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(d);
+    }
+    function toast(message) {
+      const t = $("toast");
+      t.textContent = message;
+      t.classList.add("show");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(function () { t.classList.remove("show"); }, 3200);
+    }
+
+    async function api(action, extra) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+        body: JSON.stringify(Object.assign({ action: action }, extra || {}))
+      });
+      let data;
+      try { data = await res.json(); } catch (e) { throw new Error("Réponse serveur invalide."); }
+      if (res.status === 401 || res.status === 403) {
+        localStorage.removeItem(TOKEN_KEY);
+        window.location.replace(LOGIN_URL);
+        throw new Error("Session expirée.");
+      }
+      if (!res.ok || data.success === false) throw new Error(data.message || data.error || "Erreur serveur.");
+      return data;
+    }
+
+    const LABELS = { pending: "En attente", succeeded: "Payé", failed: "Échoué", cancelled: "Annulé" };
+    function badge(s) {
+      return '<span class="badge ' + (LABELS[s] ? "st-" + s : "st-unknown") + '">' + (LABELS[s] || "Inconnu") + "</span>";
+    }
+    function reference(tx) { return tx.reference || tx.provider_reference || tx.id || "Référence indisponible"; }
+    function netOf(tx) {
+      if (tx.net_amount != null) return Number(tx.net_amount);
+      return Number(tx.requested_amount || 0) - Number(tx.fee_amount || 0);
+    }
+    function payoutCurrency(tx) { return tx.payout_currency || tx.currency || "XOF"; }
+    function payoutText(tx) {
+      const currency = payoutCurrency(tx);
+      if (currency !== "XOF" && tx.payout_amount != null) {
+        return Number(tx.payout_amount).toLocaleString("fr-FR", { maximumFractionDigits: 8 }) + " " + currency;
+      }
+      return money(netOf(tx));
+    }
+    function methodText(tx) {
+      const currency = payoutCurrency(tx);
+      return currency !== "XOF" ? currency + (tx.payout_network ? " • " + tx.payout_network : "") : (tx.withdrawal_operator_name_snapshot || "Mobile Money");
+    }
+
+    /* Comptes de retrait */
+    function operatorOf(a) { return a.operator_name || a.name || a.withdrawal_operator_name || "Compte de retrait"; }
+    function isCrypto(a) { return !!a && (a.method_type === "crypto" || (a.currency_code && a.currency_code !== "XOF")); }
+    function accountCurrency(a) { return isCrypto(a) ? (a.currency_code || "Crypto") : "XOF"; }
+    function minimumFor(a) { return isCrypto(a) ? Number(withdrawalRates.crypto_minimum_xof || 5000) : Number(withdrawalRates.mobile_money_minimum_xof || 1000); }
+    function feeRateFor(a) { return isCrypto(a) ? Number(withdrawalRates.crypto_fee_percent ?? 15) : Number(withdrawalRates.mobile_money_fee_percent ?? 5); }
+    function rateFor(a) {
+      if (!a || !isCrypto(a)) return 1;
+      const currency = accountCurrency(a).toUpperCase();
+      return Number(currency === "USDT" ? withdrawalRates.usdt_xof_rate : currency === "TRX" ? withdrawalRates.trx_xof_rate : 0);
+    }
+    function cryptoAmount(amountXof, a) {
+      const net = Math.max(0, amountXof - Math.round(amountXof * feeRateFor(a) / 100));
+      const rate = rateFor(a);
+      return rate > 0 ? (net / rate).toFixed(8).replace(/\.?0+$/, "") : "";
+    }
+    async function loadWithdrawalRates() {
+      const data = await api("withdrawal_rates");
+      withdrawalRates = Object.assign({}, DEFAULT_RATES, data || {});
+      return withdrawalRates;
+    }
+
+    async function loadAccounts() {
+      const data = await api("accounts");
+      accounts = Array.isArray(data.accounts) ? data.accounts : [];
+      const active = accounts.filter(function (a) { return a.is_active !== false; });
+      const select = $("accountSelect");
+      select.innerHTML = '<option value="">Sélectionner un compte</option>';
+      active.forEach(function (a) {
+        const option = document.createElement("option");
+        option.value = a.id;
+        option.textContent = operatorOf(a) + (isCrypto(a) ? " (" + accountCurrency(a) + ")" : "") + " • " + (a.account_number || "");
+        select.appendChild(option);
+      });
+      return active;
+    }
+    function selectedAccount() {
+      return accounts.find(function (a) { return a.id === $("accountSelect").value; });
+    }
+    function showAccount() {
+      const a = selectedAccount();
+      $("accountPreview").classList.toggle("show", !!a);
+      $("accountField").classList.remove("invalid");
+      if (!a) {
+        $("previewNetworkRow").style.display = "none";
+        $("amountInput").min = "1000";
+        $("amountInput").placeholder = "Minimum : 1 000 XOF";
+        updateWithdrawalNotice();
+        calculate();
+        return;
+      }
+      const crypto = isCrypto(a);
+      $("previewOperator").textContent = operatorOf(a) + (crypto ? " • " + accountCurrency(a) : "");
+      $("previewNumber").textContent = a.account_number || "—";
+      $("previewAddressLabel").textContent = crypto ? "Adresse du portefeuille" : "Numéro";
+      $("previewHolderLabel").textContent = crypto ? "Libellé du compte" : "Bénéficiaire";
+      $("previewHolder").textContent = a.account_holder || "—";
+      $("previewNetworkRow").style.display = crypto ? "flex" : "none";
+      $("previewNetwork").textContent = a.network || "—";
+      $("amountInput").min = String(minimumFor(a));
+      $("amountInput").placeholder = "Minimum : " + money(minimumFor(a));
+      updateWithdrawalNotice();
+      calculate();
+    }
+
+    /* Les frais sont inclus dans le montant demandé ; le taux dépend du compte choisi. */
+    function updateWithdrawalNotice() {
+      const a = selectedAccount();
+      const minimum = minimumFor(a);
+      const feeRate = feeRateFor(a);
+      $("withdrawalNotice").textContent = a
+        ? (isCrypto(a)
+          ? "Retrait crypto : minimum " + money(minimum) + ", frais " + feeRate + " %. Le paiement sera effectué manuellement sur le réseau " + (a.network || "crypto") + "."
+          : "Retrait Mobile Money : minimum " + money(minimum) + ", frais " + feeRate + " %. La demande sera traitée dans le panel de gestion des retraits.")
+        : "Mobile Money : minimum 1 000 XOF et frais 5 %. Crypto : minimum 5 000 XOF et frais 15 %. Les frais sont déduits du montant demandé.";
+      $("calcFeeLabel").textContent = "Frais de retrait (" + feeRate + " %)";
+    }
+    function calculate() {
+      const amount = Math.max(0, Math.floor(Number($("amountInput").value || 0)));
+      const a = selectedAccount();
+      const feeRate = feeRateFor(a);
+      const fee = Math.round(amount * feeRate / 100);
+      const net = Math.max(0, amount - fee);
+      $("calcAmount").textContent = money(amount);
+      $("calcFee").textContent = money(fee);
+      $("calcNet").textContent = money(net);
+      const crypto = !!a && isCrypto(a);
+      $("calcCryptoRow").style.display = crypto ? "flex" : "none";
+      if (crypto) {
+        const rate = rateFor(a);
+        $("calcCryptoLabel").textContent = "Montant estimé en " + accountCurrency(a);
+        $("calcCrypto").textContent = rate > 0 ? cryptoAmount(amount, a) + " " + accountCurrency(a) : "Taux non configuré";
+      }
+      $("amountField").classList.remove("invalid");
+    }
+
+    /* Fenêtres */
+    function openModal(id, trigger) {
+      lastFocus = trigger || document.activeElement;
+      $(id).classList.add("show");
+      const first = $(id).querySelector("select, input, .modal-close");
+      if (first) first.focus();
+    }
+    function closeModal(id) {
+      $(id).classList.remove("show");
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+
+    $("withdrawBtn").addEventListener("click", async function () {
+      const button = $("withdrawBtn");
+      button.disabled = true;
+      try {
+        const available = await loadAccounts();
+        await loadWithdrawalRates();
+        if (!available.length) {
+          toast("Ajoutez d'abord un compte de retrait.");
+          setTimeout(function () { window.location.href = "/accounts"; }, 1400);
+          return;
+        }
+        $("amountInput").value = "";
+        $("accountSelect").value = "";
+        $("accountPreview").classList.remove("show");
+        $("amountInput").min = "1000";
+        $("amountInput").placeholder = "Minimum : 1 000 XOF";
+        updateWithdrawalNotice();
+        $("accountField").classList.remove("invalid");
+        calculate();
+        openModal("createModal", button);
+      } catch (e) {
+        toast(e.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("amountInput").addEventListener("input", calculate);
+    $("accountSelect").addEventListener("change", showAccount);
+
+    $("submitWithdrawal").addEventListener("click", async function () {
+      const account = selectedAccount();
+      const amount = Math.floor(Number($("amountInput").value || 0));
+      let valid = true;
+
+      $("accountField").classList.toggle("invalid", !account);
+      if (!account) valid = false;
+      const minimum = minimumFor(account);
+      const badAmount = !Number.isSafeInteger(amount) || amount < minimum;
+      $("amountField").classList.toggle("invalid", badAmount);
+      $("amountField").querySelector(".field-error").textContent = account ? "Le montant minimum pour ce compte est de " + money(minimum) + "." : "Saisissez un montant valide.";
+      if (badAmount) valid = false;
+      if (account && isCrypto(account) && rateFor(account) <= 0) { toast("Le taux de conversion " + accountCurrency(account) + "/XOF n’est pas encore configuré."); return; }
+      if (!valid) return;
+
+      const button = $("submitWithdrawal");
+      button.disabled = true;
+      button.textContent = "Enregistrement...";
+
+      try {
+        await api("create_withdrawal", { amount: amount, withdrawal_account_id: account.id });
+        closeModal("createModal");
+        toast("Demande de retrait enregistrée.");
+        await loadWithdrawals();
+      } catch (e) {
+        toast(e.message);
+      } finally {
+        button.disabled = false;
+        button.textContent = "Confirmer la demande";
+      }
+    });
+
+    /* Historique */
+    async function loadWithdrawals() {
+      $("refreshBtn").disabled = true;
+      $("refreshBtn").classList.add("spin");
+      try {
+        const data = await api("transactions", { limit: 100, offset: 0 });
+        const rows = Array.isArray(data.transactions) ? data.transactions : [];
+        withdrawals = rows.filter(function (t) { return t.direction === "outgoing"; });
+        withdrawals.sort(function (a, b) { return new Date(b.created_at || 0) - new Date(a.created_at || 0); });
+        updateStats();
+        render();
+      } catch (e) {
+        console.error("Retraits:", e);
+        const offline = e instanceof TypeError;
+        $("resultCount").textContent = "Erreur";
+        $("rows").innerHTML = '<tr><td colspan="10"><div class="empty error">' +
+          safe(offline ? "Impossible de contacter le serveur. Vérifiez votre connexion." : e.message) + "</div></td></tr>";
+      } finally {
+        $("refreshBtn").classList.remove("spin");
+        $("refreshBtn").disabled = false;
+      }
+    }
+
+    function updateStats() {
+      $("totalAmount").textContent = money(withdrawals.reduce(function (s, t) { return s + Number(t.requested_amount || 0); }, 0));
+      $("feeAmount").textContent = money(withdrawals.reduce(function (s, t) { return s + Number(t.fee_amount || 0); }, 0));
+      $("pendingCount").textContent = withdrawals.filter(function (t) { return t.status === "pending"; }).length.toLocaleString("fr-FR");
+      $("paidCount").textContent = withdrawals.filter(function (t) { return t.status === "succeeded"; }).length.toLocaleString("fr-FR");
+    }
+
+    function filteredRows() {
+      const q = $("searchInput").value.trim().toLowerCase();
+      return withdrawals.filter(function (t) {
+        if (filter !== "all" && t.status !== filter) return false;
+        if (!q) return true;
+        return [reference(t), t.withdrawal_operator_name_snapshot, t.withdrawal_account_number_snapshot, t.withdrawal_account_holder_snapshot, t.id]
+          .join(" ").toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    function render() {
+      const rows = filteredRows();
+      const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+      if (page > pages) page = pages;
+      const start = (page - 1) * pageSize;
+      pageRows = rows.slice(start, start + pageSize);
+
+      $("resultCount").textContent = rows.length.toLocaleString("fr-FR") + " résultat" + (rows.length > 1 ? "s" : "");
+      $("pageInfo").textContent = rows.length
+        ? "Affichage de " + (start + 1) + " à " + (start + pageRows.length) + " sur " + rows.length.toLocaleString("fr-FR")
+        : "Aucun résultat";
+      $("prevPage").disabled = page <= 1;
+      $("nextPage").disabled = page >= pages;
+
+      if (!pageRows.length) {
+        $("rows").innerHTML = '<tr><td colspan="10"><div class="empty">Aucune demande de retrait ne correspond à votre recherche.</div></td></tr>';
+        return;
+      }
+
+      $("rows").innerHTML = pageRows.map(function (t, i) {
+        return '<tr data-i="' + i + '" tabindex="0" aria-label="Voir les détails du retrait">' +
+          '<td class="ref" title="' + safe(reference(t)) + '">' + safe(reference(t)) + "</td>" +
+          '<td class="muted">' + safe(dateFormat(t.created_at)) + "</td>" +
+          '<td class="who">' + safe(t.withdrawal_account_holder_snapshot) + "<small>" + safe(t.withdrawal_operator_name_snapshot) + "</small></td>" +
+          "<td>" + safe(t.withdrawal_account_number_snapshot) + "</td>" +
+          "<td>" + safe(methodText(t)) + "</td>" +
+          '<td class="num strong">' + money(t.requested_amount) + "</td>" +
+          '<td class="num muted">' + money(t.fee_amount) + "</td>" +
+          '<td class="num">' + money(netOf(t)) + "</td>" +
+          '<td class="num strong">' + safe(payoutText(t)) + "</td>" +
+          '<td class="status-cell">' + badge(t.status) + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+
+    function detailRow(label, value) {
+      return '<div class="detail-row"><span>' + safe(label) + "</span><strong>" + safe(value) + "</strong></div>";
+    }
+    function openDetails(t) {
+      $("detailContent").innerHTML =
+        '<div class="modal-badge">' + badge(t.status) + "</div>" +
+        detailRow("Référence PAYORAPAY", reference(t)) +
+        detailRow("Montant demandé", money(t.requested_amount)) +
+        detailRow("Frais de retrait", money(t.fee_amount)) +
+        detailRow("Montant net après frais (XOF)", money(netOf(t))) +
+        detailRow("Montant réellement envoyé", payoutText(t)) +
+        detailRow("Réseau", t.payout_network || "—") +
+        detailRow("Taux de conversion (XOF par unité)", t.conversion_rate || "—") +
+        detailRow("Opérateur / méthode", t.withdrawal_operator_name_snapshot) +
+        detailRow("Numéro bénéficiaire", t.withdrawal_account_number_snapshot) +
+        detailRow("Nom du bénéficiaire", t.withdrawal_account_holder_snapshot) +
+        detailRow("Date de la demande", dateFormat(t.created_at)) +
+        detailRow("Identifiant interne", t.id) +
+        '<p class="notice" style="margin-top:16px">Cette page permet de consulter les demandes. Les retraits crypto sont payés manuellement sur le réseau indiqué. La validation et le rejet sont effectués dans le panel de gestion des retraits.</p>';
+      openModal("detailModal");
+    }
+
+    /* Événements */
+    $("rows").addEventListener("click", function (e) {
+      const tr = e.target.closest("tr[data-i]");
+      if (tr) openDetails(pageRows[Number(tr.dataset.i)]);
+    });
+    $("rows").addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const tr = e.target.closest("tr[data-i]");
+      if (tr) { e.preventDefault(); openDetails(pageRows[Number(tr.dataset.i)]); }
+    });
+    document.querySelectorAll(".filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        filter = btn.dataset.filter;
+        page = 1;
+        document.querySelectorAll(".filter-btn").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+        render();
+      });
+    });
+    $("searchInput").addEventListener("input", function () { page = 1; render(); });
+    $("prevPage").addEventListener("click", function () { page--; render(); });
+    $("nextPage").addEventListener("click", function () { page++; render(); });
+    $("refreshBtn").addEventListener("click", loadWithdrawals);
+
+    document.querySelectorAll("[data-close]").forEach(function (b) {
+      b.addEventListener("click", function () { closeModal(b.dataset.close); });
+    });
+    ["createModal", "detailModal"].forEach(function (id) {
+      $(id).addEventListener("click", function (e) { if (e.target === $(id)) closeModal(id); });
+    });
+
+    function openMenu() {
+      $("sidebar").classList.add("open");
+      $("overlay").classList.add("open");
+      $("openMenu").setAttribute("aria-expanded", "true");
+      $("closeMenu").focus();
+    }
+    function closeMenu() {
+      if (!$("sidebar").classList.contains("open")) return;
+      $("sidebar").classList.remove("open");
+      $("overlay").classList.remove("open");
+      $("openMenu").setAttribute("aria-expanded", "false");
+      $("openMenu").focus();
+    }
+    $("openMenu").addEventListener("click", openMenu);
+    $("closeMenu").addEventListener("click", closeMenu);
+    $("overlay").addEventListener("click", closeMenu);
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      if ($("createModal").classList.contains("show")) closeModal("createModal");
+      else if ($("detailModal").classList.contains("show")) closeModal("detailModal");
+      else closeMenu();
+    });
+
+    $("logoutBtn").addEventListener("click", function () {
+      localStorage.removeItem(TOKEN_KEY);
+      window.location.replace(LOGIN_URL);
+    });
+
+    calculate();
+    loadWithdrawals();
+  </script>
+</body>
+</html>
